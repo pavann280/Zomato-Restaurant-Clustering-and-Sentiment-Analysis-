@@ -1,0 +1,32 @@
+2 silhouette 0.382 seed agreement 1.0
+3 silhouette 0.283 seed agreement 0.99
+4 silhouette 0.292 seed agreement 0.939
+5 silhouette 0.299 seed agreement 0.943
+6 silhouette 0.278 seed agreement 0.731
+         rating  spread  low_share      cost  breadth  count
+segment                                                     
+0         3.416   1.475      0.288   659.333    2.773     75
+1         4.162   1.089      0.116  1510.000    3.720     25
+Rows, rated, unique texts: 10000 9961 9211
+Majority macro F1 by fold [0.256 0.254 0.255 0.253 0.253] mean 0.254
+              precision    recall  f1-score   support
+
+          -1      0.000     0.000     0.000      2385
+           0      0.000     0.000     0.000      1153
+           1      0.616     1.000     0.762      5673
+
+    accuracy                          0.616      9211
+   macro avg      0.205     0.333     0.254      9211
+weighted avg      0.379     0.616     0.469      9211
+
+TF-IDF macro F1 by fold [0.752 0.735 0.742 0.712 0.732] mean 0.735
+              precision    recall  f1-score   support
+
+          -1      0.827     0.847     0.837      2385
+           0      0.419     0.520     0.464      1153
+           1      0.931     0.876     0.902      5673
+
+    accuracy                          0.824      9211
+   macro avg      0.726     0.748     0.734      9211
+weighted avg      0.840     0.824     0.830      9211
+

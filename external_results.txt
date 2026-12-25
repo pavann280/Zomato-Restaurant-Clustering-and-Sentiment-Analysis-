@@ -1,0 +1,15 @@
+Inner baseline {'correct': 4897, 'neutral_hits': 570, 'neutral_calls': 1237, 'support': 973, 'accuracy': np.float64(0.8038411030860144), 'precision': 0.46079223928860147, 'recall': 0.5858170606372045, 'f1': 0.5158371040723982}
+Selected C and neutral offset 3 0.8
+Development and evaluation sizes 20247 20538
+Published {'correct': 16554, 'neutral_hits': 1823, 'neutral_calls': 4063, 'support': 3180, 'accuracy': np.float64(0.806018112766579), 'precision': 0.44868323898597096, 'recall': 0.5732704402515724, 'f1': 0.5033825762805467}
+[[ 3460   767   115]
+ [  423  1823   934]
+ [  272  1473 11271]]
+Calibrated {'correct': 16856, 'neutral_hits': 1889, 'neutral_calls': 3985, 'support': 3180, 'accuracy': np.float64(0.8207225630538514), 'precision': 0.4740276035131744, 'recall': 0.5940251572327044, 'f1': 0.5272854152128402}
+[[ 3391   760   191]
+ [  334  1889   957]
+ [  104  1336 11576]]
+Fixed 1170 Lost 868
+Changes in percentage points: accuracy, neutral precision, recall, F1
+Paired 95% intervals [[1.008 1.419 0.392 1.167]
+ [1.933 3.751 3.783 3.673]]

@@ -44,7 +44,7 @@ def distribution(matrix):
     return frequency / frequency.sum()
 
 
-def predict_fold(train, test, labels):
+def predict_fold(train, test, labels, raw=False):
     word, query = vectorize(
         TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True), train, test
     )
@@ -71,6 +71,8 @@ def predict_fold(train, test, labels):
     scores = auxiliary.decision_function(hstack([query, 0.7 * query_flags]))
     combined = (np.column_stack(margins) + scores) / 2
     combined[:, 1] += 0.6  # development offset for the underrepresented three-star class
+    if raw:
+        return combined
     return auxiliary.classes_[combined.argmax(axis=1)]
 
 

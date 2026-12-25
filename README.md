@@ -1,8 +1,8 @@
 # Zomato · Restaurant segments and review sentiment
 
-**Can review text predict a rating for a restaurant the model has never seen?** Across five restaurant-level folds, TF-IDF and logistic regression reached **0.735 mean macro F1**. The majority baseline scored 0.254. Neutral language is the main weakness.
+The new text classifier identified **671 of 1,153 three-star reviews**, up from 600. Overall, it got **7,612 of 9,211 reviews right**, up from 7,587. These results use five folds that keep each restaurant together.
 
-![Cost versus mean rating and class F1](overview.png)
+![Neutral F1 by restaurant fold and counts by predicted class](overview.png)
 
 [Explore the notebook](Zomato_Restaurant_Clustering_and_Sentiment_Analysis%20%282%29.ipynb) · [Restaurant profiles](segments.csv) · [Full metrics](results.txt)
 
@@ -21,13 +21,29 @@ For a service review, start with low-rated comments in the larger group and comp
 
 Of 10,000 rows, 9,961 had valid ratings. Removing blank texts and every repeated normalized text left 9,211 examples. Ratings below 3, equal to 3 and above 3 supply the negative, neutral and positive labels. These are proxies for tone. Only review text enters the classifier.
 
-| Label | Reviews | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|
-| Negative | 2,385 | .827 | .847 | .837 |
-| Neutral | 1,153 | .419 | .520 | .464 |
-| Positive | 5,673 | .931 | .876 | .902 |
+| Measure | Word TF-IDF baseline | Text ensemble |
+|---|---:|---:|
+| Overall accuracy | 82.37% | **82.64%** |
+| Mean macro F1 across folds | 0.7347 | **0.7443** |
+| Neutral F1, pooled | 0.4644 | **0.4834** |
+| Neutral recall | 52.04% | **58.20%** |
+| Neutral precision | 41.93% | 41.34% |
 
-Each fold fits its own vocabulary and classifier. Restaurants never cross the train and validation boundary in a fold. Reviewers may appear across folds. Pooled accuracy was 82.4%. Inspect mixed opinions before relying on the neutral category.
+[Fold metrics](fold_metrics.csv) · [Classifier code](sentiment.py) · [Confusion matrices and error analysis](results.txt)
+
+Neutral F1 rose in all five folds. Accuracy improved in three, tied in one and fell by 0.16 percentage points in fold 1. The models use identical restaurant splits and learn their vocabularies within each training fold. We compared settings and selected the neutral offset on these same folds, so a fresh restaurant sample is needed for an independent estimate.
+
+### Why three-star reviews are difficult
+
+Three stars describe a rating, which can reflect mixed experiences. A diner might praise the food and criticize the wait. Only 12.5% of the reviews are three-star. Of the 600 three-star reviews the baseline recognized, 68.2% contained *but*, *however*, *although* or *though*. Only 38.7% of those it called negative and 41.1% of those it called positive contained these words. The model missed more subtle contrasts. These associations cannot explain every individual prediction.
+
+The new classifier combines word and character sequences with cues for contrast, hedging, praise and criticism. It also recognizes explicit three-star references in the text. Such mentions can reveal the target rating, so these numbers measure rating prediction from full reviews. We increased the neutral decision score by 0.6. This recovered 107 missed neutral reviews and lost 36 previously correct ones. False neutral predictions rose from 831 to 952. Human review is especially important for neutral predictions.
+
+| Actual rating group | Predicted negative | Predicted neutral | Predicted positive |
+|---|---:|---:|---:|
+| Negative | 1,974 | 361 | 50 |
+| Neutral | 218 | 671 | 264 |
+| Positive | 115 | 591 | 4,967 |
 
 ## Reproduce
 
@@ -38,4 +54,4 @@ python -m pip install -r requirements.txt
 python analysis.py
 ~~~
 
-The script prints metrics and regenerates segments.csv. The notebook starts with this benchmark and retains the original exploratory analysis, which also downloads NLTK resources. Its historical scores use a different split. Use the grouped results above for unseen restaurants.
+The script prints both evaluations and regenerates segments.csv and fold_metrics.csv. Open the notebook in a Jupyter kernel using the same environment for the full exploration. The first run needs internet for NLTK data. The later random-split experiments save their own models in the working directory and use a vocabulary fitted before splitting. Use the grouped comparison for new restaurants. The ensemble runs inside each fold and the historical joblib files belong to the original experiments.

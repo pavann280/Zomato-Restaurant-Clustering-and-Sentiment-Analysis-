@@ -8,25 +8,54 @@ segment
 0         3.416   1.475      0.288   659.333    2.773     75
 1         4.162   1.089      0.116  1510.000    3.720     25
 Rows, rated, unique texts: 10000 9961 9211
-Majority macro F1 by fold [0.256 0.254 0.255 0.253 0.253] mean 0.254
+ fold    model  reviews  accuracy  macro_f1  neutral_f1
+    1 Baseline     1851    0.8352    0.7524      0.4883
+    1 Ensemble     1851    0.8336    0.7585      0.5027
+    2 Baseline     1847    0.8295    0.7350      0.4524
+    2 Ensemble     1847    0.8322    0.7432      0.4721
+    3 Baseline     1853    0.8354    0.7423      0.4798
+    3 Ensemble     1853    0.8451    0.7631      0.5222
+    4 Baseline     1878    0.7993    0.7120      0.4464
+    4 Ensemble     1878    0.7993    0.7168      0.4481
+    5 Baseline     1782    0.8193    0.7317      0.4586
+    5 Ensemble     1782    0.8221    0.7398      0.4776
+          accuracy  macro_f1  neutral_f1
+model                                   
+Baseline    0.8237    0.7347      0.4651
+Ensemble    0.8264    0.7443      0.4845
+Baseline correct 7587 of 9211
+[[2019  287   79]
+ [ 261  600  292]
+ [ 161  544 4968]]
               precision    recall  f1-score   support
 
-          -1      0.000     0.000     0.000      2385
-           0      0.000     0.000     0.000      1153
-           1      0.616     1.000     0.762      5673
+    negative     0.8271    0.8465    0.8367      2385
+     neutral     0.4193    0.5204    0.4644      1153
+    positive     0.9305    0.8757    0.9023      5673
 
-    accuracy                          0.616      9211
-   macro avg      0.205     0.333     0.254      9211
-weighted avg      0.379     0.616     0.469      9211
+    accuracy                         0.8237      9211
+   macro avg     0.7256    0.7475    0.7345      9211
+weighted avg     0.8397    0.8237    0.8305      9211
 
-TF-IDF macro F1 by fold [0.752 0.735 0.742 0.712 0.732] mean 0.735
+Neutral predicted -1 261 median words 31.0 contrast % 38.7 moderate % 12.3
+Neutral predicted 0 600 median words 46.0 contrast % 68.2 moderate % 48.0
+Neutral predicted 1 292 median words 43.0 contrast % 41.1 moderate % 20.9
+Ensemble correct 7612 of 9211
+[[1974  361   50]
+ [ 218  671  264]
+ [ 115  591 4967]]
               precision    recall  f1-score   support
 
-          -1      0.827     0.847     0.837      2385
-           0      0.419     0.520     0.464      1153
-           1      0.931     0.876     0.902      5673
+    negative     0.8557    0.8277    0.8414      2385
+     neutral     0.4134    0.5820    0.4834      1153
+    positive     0.9405    0.8756    0.9069      5673
 
-    accuracy                          0.824      9211
-   macro avg      0.726     0.748     0.734      9211
-weighted avg      0.840     0.824     0.830      9211
+    accuracy                         0.8264      9211
+   macro avg     0.7365    0.7617    0.7439      9211
+weighted avg     0.8526    0.8264    0.8369      9211
 
+Neutral predicted -1 218 median words 31.0 contrast % 35.8 moderate % 8.3
+Neutral predicted 0 671 median words 44.0 contrast % 63.6 moderate % 45.9
+Neutral predicted 1 264 median words 46.5 contrast % 47.3 moderate % 20.8
+Neutral misses recovered: 107
+Previously correct neutral lost: 36

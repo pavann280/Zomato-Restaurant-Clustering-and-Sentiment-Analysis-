@@ -2,12 +2,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
-from sklearn.dummy import DummyClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import adjusted_rand_score, classification_report, f1_score, silhouette_score
-from sklearn.model_selection import StratifiedGroupKFold
-from sklearn.pipeline import make_pipeline
+from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
@@ -36,22 +31,11 @@ def analyze():
     table.to_csv("segments.csv")
     valid["text"] = valid.Review.fillna("").str.lower().str.replace(r"\s+"," ",regex=True).str.strip()
     texts = valid[valid.text.ne("")].drop_duplicates("text",keep=False).reset_index(drop=True)
-    y = np.sign(texts.stars.to_numpy()-3).astype(int)
-    print("Rows, rated, unique texts:",len(reviews),len(valid),len(y))
-    for name,model in [
-        ("Majority",DummyClassifier(strategy="most_frequent")),
-        ("TF-IDF",make_pipeline(TfidfVectorizer(min_df=3,ngram_range=(1,2),sublinear_tf=True),
-                                LogisticRegression(class_weight="balanced",max_iter=500)))]:
-        pred = np.empty_like(y)
-        scores = []
-        for a,b in StratifiedGroupKFold(5,shuffle=True,random_state=42).split(texts.text,y,texts.Restaurant):
-            assert set(texts.Restaurant[a]).isdisjoint(texts.Restaurant[b])
-            model.fit(texts.text[a],y[a])
-            pred[b] = model.predict(texts.text[b])
-            scores.append(f1_score(y[b],pred[b],average="macro"))
-        print(name, "macro F1 by fold",np.round(scores,3),"mean",round(np.mean(scores),3))
-        print(classification_report(y,pred,zero_division=0,digits=3))
+    from sentiment import compare
+    print("Rows, rated, unique texts:", len(reviews), len(valid), len(texts))
+    compare(texts)
     return table
+
 
 if __name__ == "__main__":
     with threadpool_limits(limits=2):

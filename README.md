@@ -1,6 +1,25 @@
-# Zomato · Restaurant segments and review sentiment
+# Zomato · How often does a three-star prediction hold up?
 
-## Restaurant transfer tests
+On Yelp, **487 of 1,058** reviews predicted as neutral actually had three stars. The updated classifier caught more negative reviews, too. Its neutral precision still fell short of the 50% goal, so the original model stays available as the reference.
+
+[Read the notebook](Zomato_Restaurant_Clustering_and_Sentiment_Analysis%20%282%29.ipynb) · [Compare fold scores](fold_metrics.csv) · [Explore the two restaurant segments](segments.csv)
+
+![Neutral F1 across restaurant folds and predictions for three-star reviews](overview.png)
+
+## Where did the extra correct predictions come from?
+
+| Test sample | Negative reviews correctly classified, net change | Neutral, net change | Positive, net change |
+|---|---:|---:|---:|
+| Yelp | +206 | +12 | +160 |
+| Malaysia | +135 | +119 | +1,481 |
+
+On Yelp, the model made 276 fewer false neutral calls. On the Malaysian sample, the largest gain came from positive reviews. Looking at each class separately shows why a high overall accuracy can coexist with a weak neutral score.
+
+Run `python review_audit.py` from the repository root after installing the dependencies. The [audit](review_audit.py) reads the two saved confusion matrices per dataset, checks that the actual class counts agree and recalculates precision, recall and accuracy without downloading reviews. Rows represent ratings and columns represent predictions, in negative, neutral, positive order.
+
+**Which result should I use?** Start with the [original Zomato analysis](#original-zomato-results) to understand how the model performs across restaurants in the source data. Use the two comparisons below to see how much local training helps when the platform changes.
+
+## Results by dataset
 
 **Neutral precision improved on both samples but stayed below 50%.** Both candidates also improved neutral recall, overall accuracy and negative recall compared with the previous model on the same reviews. The main analysis retains its previous classifier. The new models run through the two benchmark scripts below.
 
@@ -104,4 +123,3 @@ python analysis.py
 ~~~
 
 The script prints both evaluations and regenerates segments.csv and fold_metrics.csv. Open the notebook in a Jupyter kernel using the same environment for the full exploration. The first run needs internet for NLTK data. The later random-split experiments save their own models in the working directory and use a vocabulary fitted before splitting. Use the grouped comparison for new restaurants. The ensemble runs inside each fold and the historical joblib files belong to the original experiments.
-

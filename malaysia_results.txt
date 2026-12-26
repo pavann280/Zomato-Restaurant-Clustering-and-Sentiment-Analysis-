@@ -1,0 +1,16 @@
+Development and test sizes 136131 49930
+Businesses, reviews 326 49930
+Previous neutral precision, recall, accuracy, negative recall [0.33406993 0.46557971 0.80859203 0.59667068]
+[[ 2975  1342   669]
+ [  826  2570  2124]
+ [  815  3781 34828]]
+Local neutral precision, recall, accuracy, negative recall [0.39209682 0.48713768 0.84334068 0.62374649]
+[[ 3110  1357   519]
+ [  646  2689  2185]
+ [  303  2812 36309]]
+Negative reviews recovered 647
+Correct negative reviews lost 512
+All four targets met False
+Changes in percentage points: accuracy, neutral precision, recall, F1
+Paired 95% intervals [[3.081 4.73  0.494 3.404]
+ [3.85  6.788 3.702 5.602]]

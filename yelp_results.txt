@@ -1,0 +1,17 @@
+Locked offsets (0.6, 0.7, 0.9)
+Businesses and reviews: 24 10107
+Businesses and reviews: 25 9787
+Previous neutral precision, neutral recall, accuracy, negative recall [0.35930408 0.50693703 0.83692654 0.56462036]
+[[ 699  372  167]
+ [ 118  475  344]
+ [ 120  475 7017]]
+Candidate neutral precision, neutral recall, accuracy, negative recall [0.46030246 0.51974386 0.8755492  0.73101777]
+[[ 905  242   91]
+ [ 197  487  253]
+ [ 106  329 7177]]
+Negative reviews recovered: 222
+Correct negatives lost: 16
+Changes in percentage points: accuracy, neutral precision, recall, F1
+Paired 95% intervals [[ 2.426  8.26  -2.553  4.143]
+ [ 5.344 11.445  4.379  8.502]]
+All targets met: False

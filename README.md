@@ -1,39 +1,55 @@
 # Zomato · Restaurant segments and review sentiment
 
-## Fresh restaurants in Bangalore
+## Restaurant transfer tests
 
-On **20,538 reviews from 3,481 held-out restaurant names**, the calibrated model found 66 more three-star reviews while making 144 fewer false neutral predictions. It correctly classified 302 more reviews overall. The published model and the new version saw exactly the same final reviews.
+**Neutral precision improved on both samples but stayed below 50%.** Both candidates also improved neutral recall, overall accuracy and negative recall compared with the previous model on the same reviews. The main analysis retains its previous classifier. The new models run through the two benchmark scripts below.
 
-| Measure | Published ensemble | Calibrated ensemble | Change in percentage points (95% interval) |
-|---|---:|---:|---:|
-| Neutral precision | 44.87% | **47.40%** | +2.53 [1.42, 3.75] |
-| Neutral recall | 57.33% | **59.40%** | +2.08 [0.39, 3.78] |
-| Neutral F1 | 50.34% | **52.73%** | +2.39 [1.17, 3.67] |
-| Overall accuracy | 80.60% | **82.07%** | +1.47 [1.01, 1.93] |
+| Held-out businesses | Model | Neutral precision | Neutral recall | Overall accuracy | Negative recall |
+|---|---|---:|---:|---:|---:|
+| Yelp, 25 businesses | Previous | 35.93% | 50.69% | 83.69% | 56.46% |
+| Yelp, 25 businesses | Local | **46.03%** | **51.97%** | **87.55%** | **73.10%** |
+| Malaysia, 326 names | Previous | 33.41% | 46.56% | 80.86% | 59.67% |
+| Malaysia, 326 names | Local | **39.21%** | **48.71%** | **84.33%** | **62.37%** |
 
-**Where the model still struggles.** Only 1,889 of 3,985 neutral predictions matched three-star ratings. The classifier identified 3,391 negative reviews, down from 3,460. In particular, it called 191 negative reviews positive, up from 115. For complaint routing, check negative recall before using this configuration.
+On **9,787 Yelp reviews**, the candidate recovered 222 previously missed negatives and lost 16 previously correct negatives. It caught 905 of 1,238 negatives. Of 1,058 neutral calls, 487 were correct. The 95% interval for the neutral recall change includes zero, so this sample leaves uncertainty about recall on other businesses.
 
-### How the comparison works
+On **49,930 Malaysian Google reviews**, the second candidate recovered 647 missed negatives and lost 512 previously correct negatives. It caught 3,110 of 4,986 negatives. Of 6,858 neutral calls, 2,689 were correct. This comparison measures local training on a different platform. The earlier Bangalore errors involved different reviews.
 
-1. Train the previous classifier on the original 9,211 unique reviews. Its word and character vocabularies are frozen for the comparison. Remove the leading RATED marker from Bangalore reviews. Use only individual review text for prediction. A three-star mention in the text can still reveal the target.
-2. Exclude matching restaurant names after removing punctuation and spaces and lowercasing. Exclude exact normalized review matches with the source and keep one copy of each remaining text. Require five words and a numeric review rating between 1 and 5. Keep up to ten reviews per name in archive order. Group outlets with the same normalized name. Spelling variants and the same reviewer can still cross groups.
-3. Assign names by the parity of the first SHA-256 byte. Use 3,413 development names (20,247 reviews) to learn a correction from the original scores, their magnitudes, review length and local TF-IDF words and phrases. Compare logistic regression strengths 0.3, 1, 3 and 10 and neutral score adjustments from 0 to 1.5 in 0.05 steps on a 30% grouped development split. Maximize precision subject to matching baseline accuracy and increasing recall by at least 1.5 percentage points. The correction reads the first 2,500 characters. The original classifier reads the entire review. The selected values were C = 3 and +0.8. Refit on all development reviews.
-4. Evaluate once on the other 3,481 names. The intervals resample restaurant names 2,000 times with replacement, using the same draws for both models. They reflect variation in this restaurant sample. They exclude training variability. These are Bangalore results after local adaptation, so compare the two columns here separately from the original benchmark.
+### What changed
 
-### Reproduce the new evaluation
+The previous Zomato model, including its Bangalore adjustment, scores the same reviews as each local candidate. A rating below three is negative, exactly three is neutral, and above three is positive. Reviews sometimes state their own star rating. These are tests of rating classification from text. Mixed experiences and star ratings can disagree.
 
-Download [Zomato Bangalore Restaurants by Himanshu Poddar](https://www.kaggle.com/datasets/himanshupoddar/zomato-bangalore-restaurants) as a ZIP containing zomato.csv. Keep the archive outside Git. Expected SHA-256 is 5dd6486770611a4dd07a43df3ff9e19581f424498ceb8a6014b2d749600b94bd.
+**Yelp.** I split businesses by URL with seed 42, keeping 24 businesses (10,107 reviews) for local training and 25 for the final comparison. I removed blank text, duplicate normalized text, and matches to the source and earlier Bangalore benchmark. I compared two ways to predict ratings: one classifier per class and two classifiers for the boundaries below and above three stars. The final rule gives the ordered scores 60% weight and the direct classifier 40%. It adds 0.7 to the negative and 0.9 to the neutral score. Four business-grouped development folds selected these settings before the final test. The sample includes many bakeries and dessert shops.
+
+**Malaysia.** After seeing the Yelp shortfall, I started a separate experiment with Google reviews. I excluded normalized name and text matches with earlier sources, removed repeated review text, and grouped by normalized restaurant name. The split reserves 25% of names with seed 42. Within the 136,131 development reviews, 34,033 served as validation. A local classifier learns word and character patterns and the boundaries between low, middle and high ratings. The locked rule blends both approaches equally and adds 0.6 to negative and 1.4 to neutral. This is a separate locally trained model. The Yelp test remains unchanged.
+
+Both tests compare models on identical reviews within each dataset. Neither test is a repeat of the Bangalore benchmark. Restaurants can have aliases and reviewers may visit several businesses. Three-star precision depends on the prevalence of three-star ratings. The output includes paired 95% intervals resampling businesses 2,000 times. These intervals exclude training variability.
+
+### Reproduce the transfer tests
+
+Use the existing repository CSVs and the archives below. Keep downloaded reviews outside Git. Each script fits the classifiers locally and reports confusion matrices with negative, neutral and positive rows (actual) and columns (predicted).
+
+Kaggle archives: Zomato Bangalore Restaurants (zomato.csv), Yelp Restaurant Reviews (Yelp Restaurant Reviews.csv) and Malaysia Restaurant Review Datasets (cleaned Google review CSV).
+
+Archive SHA-256 values
+
+- Bangalore · 5dd6486770611a4dd07a43df3ff9e19581f424498ceb8a6014b2d749600b94bd
+- Yelp · 4253af0efcd4806829c7773e68539e7bc8840f9a09a9c93e732abe6644cec6ef
+- Malaysia · f2c04e5d92c1eb1ba9a8d464e97422c276a6edd55d129a5ac5027982b1f17a06
 
 ~~~bash
 python -m pip install -r requirements.txt
-python external.py /path/to/bangalore.zip
+python restaurant_test.py bangalore.zip yelp.zip
+python malaysia_test.py bangalore.zip yelp.zip malaysia.zip
 ~~~
 
-[Evaluation code](external.py) · [Calibration](calibration.py) · [Full output](external_results.txt)
+[Full Yelp output](yelp_results.txt) · [Full Malaysia output](malaysia_results.txt) · [Model selection](gate.py)
 
-## Original restaurant-grouped benchmark
+## Original Zomato results
 
-The original ensemble identified **671 of 1,153 three-star reviews**, up from 600. Overall, it got **7,612 of 9,211 reviews right**, up from 7,587. These results use five folds that keep each restaurant together.
+
+
+The new text classifier identified **671 of 1,153 three-star reviews**, up from 600. Overall, it got **7,612 of 9,211 reviews right**, up from 7,587. These results use five folds that keep each restaurant together.
 
 ![Neutral F1 by restaurant fold and counts by predicted class](overview.png)
 
@@ -88,3 +104,4 @@ python analysis.py
 ~~~
 
 The script prints both evaluations and regenerates segments.csv and fold_metrics.csv. Open the notebook in a Jupyter kernel using the same environment for the full exploration. The first run needs internet for NLTK data. The later random-split experiments save their own models in the working directory and use a vocabulary fitted before splitting. Use the grouped comparison for new restaurants. The ensemble runs inside each fold and the historical joblib files belong to the original experiments.
+
